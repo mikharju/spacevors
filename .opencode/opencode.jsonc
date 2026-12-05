@@ -52,8 +52,6 @@
     // Allow editing files in the workspace.
     { "action": "edit", "resource": "*", "effect": "allow" },
 
-    { "action": "blender_*", "resource": "*", "effect": "allow" },
-
     // Git inspection only.
     { "action": "shell", "resource": "git status *", "effect": "allow" },
     { "action": "shell", "resource": "git diff *", "effect": "allow" },
@@ -64,6 +62,19 @@
     { "action": "shell", "resource": "git remote -v", "effect": "allow" },
     { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
     { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+
+    // Read-only shell inspection.
+    { "action": "shell", "resource": "pwd", "effect": "allow" },
+    { "action": "shell", "resource": "ls", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "find *", "effect": "ask" },
+    { "action": "shell", "resource": "grep *", "effect": "allow" },
+    { "action": "shell", "resource": "rg *", "effect": "allow" },
+    { "action": "shell", "resource": "head *", "effect": "allow" },
+    { "action": "shell", "resource": "tail *", "effect": "allow" },
+    { "action": "shell", "resource": "wc *", "effect": "allow" },
+    { "action": "shell", "resource": "file *", "effect": "allow" },
+    { "action": "shell", "resource": "cat *", "effect": "allow" },
 
     // Require approval for access outside the project.
     { "action": "external_directory", "resource": "*", "effect": "ask" }
