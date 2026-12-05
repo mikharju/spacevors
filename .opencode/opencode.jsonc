@@ -9,7 +9,7 @@
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://host.docker.internal:8080/v1",
-        "apiKey": "juimokause82HelluKapariPalle",
+        "apiKey": "{env:STRATA_API_KEY}",
         "timeout": 600000,
         "chunkTimeout": 600000
       },
