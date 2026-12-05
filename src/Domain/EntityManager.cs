@@ -237,14 +237,12 @@ public readonly struct ComponentQuery<T1>
     public struct Enumerator
     {
         private readonly ComponentStorage<T1> _storage1;
-        private readonly ComponentStorageBase _smallest;
         private int _index;
         private readonly bool _valid;
 
         internal Enumerator(ComponentStorage<T1> storage1)
         {
             _storage1 = storage1;
-            _smallest = _storage1;
             _index = -1;
             _valid = true;
         }
@@ -252,32 +250,23 @@ public readonly struct ComponentQuery<T1>
         internal Enumerator(bool valid)
         {
             _storage1 = null!;
-            _smallest = null!;
             _index = 0;
             _valid = valid;
         }
 
         public (Entity Entity, T1 Value1) Current { get; private set; }
-        
+
+        // Single-component queries iterate the storage's slots directly: every slot matches.
         public bool MoveNext()
         {
-            if (!_valid) return false;
+            if (!_valid || ++_index >= _storage1.Count)
+                return false;
 
-            while (++_index < _smallest.Count)
-            {
-                var entity = _smallest.GetEntity(_index);
+            Current = (
+                _storage1.GetEntity(_index),
+                _storage1.GetBySlot(_index));
 
-                if (!_storage1.TryGetSlot(entity, out var s1))
-                    continue;
-
-                Current = (
-                    entity,
-                    _storage1.GetBySlot(s1));
-
-                return true;
-            }
-
-            return false;
+            return true;
         }
     }
 

@@ -888,9 +888,13 @@ the message at.
 - **Cause**: `global.json` (committed) requests `10.0.404` with `"rollForward": "latestFeature"`, which only
   accepts **newer** feature bands inside the same major.minor. An older installed band never matches. The
   sandbox's SDK set is fixed; a commit that raises the pin silently raises the floor for every agent box.
-- **Fix / Prevention**: Do not edit the pinned file — the human's toolchain is the point of the pin. Put a
-  scratch pin in the **working directory** instead, since SDK resolution walks up from the cwd: `mkdir -p
-  .tools/run/sdk-scratch && echo '{"sdk":{"version":"10.0.112"}}' > .tools/run/sdk-scratch/global.json`, then
+- **Fix / Prevention**: (2026-12-05) The committed pin now requests the **minimum acceptable** band:
+  `"version": "10.0.100"` with `"rollForward": "latestFeature"`. Because rollForward only rolls *forward*,
+  any newer installed 10.0.x matches and the newest wins — verified with apt's 10.0.115; a human's 10.0.4xx
+  still resolves. (Requesting a high version never rescues an older install: no policy rolls backward.)
+  If a future pin again sits above what a sandbox offers, put a scratch pin in the **working directory**
+  instead, since SDK resolution walks up from the cwd: `mkdir -p .tools/run/sdk-scratch && echo
+  '{"sdk":{"version":"10.0.112"}}' > .tools/run/sdk-scratch/global.json`, then
   `cd .tools/run/sdk-scratch && dotnet build /absolute/path/to/src/Tests/Tests.csproj`. Use absolute project
   paths (the relative ones resolve against the scratch dir). Delete the scratch dir afterwards and confirm
   `git status` shows no `global.json` change. When reporting a green suite this way, say which SDK it actually
