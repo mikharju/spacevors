@@ -1,5 +1,22 @@
+
 #!/usr/bin/env bash
 set -euo pipefail
+
+# Distroboxes running Strata.
+STRATA_BOXES=(
+    sr1
+    sr2
+)
+
+# Distrobox containing the SBX environments.
+SBX_HOST=sn2
+
+# SBX environments receiving the API key.
+SBX_ENVS=(
+    opencode2-prompts
+    opencode2-blender
+    opencode2-spacevors
+)
 
 # Read API key without echoing it.
 read -rsp "Enter Strata API key: " STRATA_API_KEY
@@ -12,37 +29,34 @@ echo
 
 # Generate safely shell-quoted export statement.
 printf -v export_line 'export STRATA_API_KEY=%q' "$STRATA_API_KEY"
-
-# Clear the shell variable when no longer needed.
 unset STRATA_API_KEY
 
-echo "Updating sr1..."
-
-# Install into the sr1 distrobox.
-printf '%s\n' "$export_line" |
-  distrobox enter --name sr1 --no-tty -- bash -c '
-    set -e
-    umask 077
-    cat > "$HOME/.strata-api-key.sh"
-
-    grep -qxF '\''source "$HOME/.strata-api-key.sh"'\'' "$HOME/.bashrc" ||
-      printf "%s\n" '\''source "$HOME/.strata-api-key.sh"'\'' >> "$HOME/.bashrc"
-
-    chmod 600 "$HOME/.strata-api-key.sh"
-  '
-
-echo "Updated sr1."
-
-# Install into the three SBX environments through sn2.
-for sandbox in \
-  opencode2-prompts \
-  opencode2-blender \
-  opencode2-spacevors
-do
-    echo "Updating $sandbox..."
+# Update each Strata distrobox.
+for box in "${STRATA_BOXES[@]}"; do
+    echo "Updating Strata container $box..."
 
     printf '%s\n' "$export_line" |
-      distrobox enter --name sn2 --no-tty -- \
+      distrobox enter --name "$box" --no-tty -- bash -c '
+        set -e
+        umask 077
+
+        cat > "$HOME/.strata-api-key.sh"
+
+        grep -qxF '\''source "$HOME/.strata-api-key.sh"'\'' "$HOME/.bashrc" ||
+          printf "%s\n" '\''source "$HOME/.strata-api-key.sh"'\'' >> "$HOME/.bashrc"
+
+        chmod 600 "$HOME/.strata-api-key.sh"
+      '
+
+    echo "Updated $box."
+done
+
+# Update SBX environments through the designated host.
+for sandbox in "${SBX_ENVS[@]}"; do
+    echo "Updating SBX environment $sandbox..."
+
+    printf '%s\n' "$export_line" |
+      distrobox enter --name "$SBX_HOST" --no-tty -- \
         sbx exec -i -u root "$sandbox" bash -c '
           set -e
           umask 077
@@ -65,5 +79,7 @@ done
 unset export_line
 
 echo
-echo "Strata API key successfully distributed to all environments."
+echo "Strata API key successfully distributed."
+echo "Distroboxes: ${STRATA_BOXES[*]}"
+echo "SBX environments: ${SBX_ENVS[*]}"
 echo "Restart Strata and OpenCode processes to apply the new key."
