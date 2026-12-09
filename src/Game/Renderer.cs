@@ -108,7 +108,7 @@ public static class Renderer
         // Which textures were drawn for the very first time on this frame - the spike log's column.
         LitGroupRenderer.BeginFrame();
 
-        Lighting.BeginFrame(camX, camY, windowWidth, windowHeight);
+        Lighting.BeginFrame(camX, camY, windowWidth, windowHeight, em.ElapsedTime);
         RenderTimings.Pass("lighting.begin");
         LightGatherer.Collect(em, camX, camY, windowWidth, windowHeight);
         RenderTimings.Pass("lights.collect");

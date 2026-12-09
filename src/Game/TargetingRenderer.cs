@@ -25,8 +25,9 @@ public static class TargetingRenderer
         bool hasManual = em.TryGetComponent<PrimaryTarget>(playerEntity, out var primary);
         if (hasManual && !em.HasComponent<Dead>(primary.Target))
         {
-            // Gentle 1 Hz alpha pulse so the manual lock reads without any shape change.
-            float pulse = 0.5f + 0.5f * MathF.Sin((float)Raylib.GetTime() * 2f * MathF.PI);
+            // Gentle 1 Hz alpha pulse so the manual lock reads without any shape change. It rides the
+            // world clock like every other in-world effect, so a seeded run draws the same frame.
+            float pulse = 0.5f + 0.5f * MathF.Sin(em.ElapsedTime * 2f * MathF.PI);
             var manualColor = new Color(ManualBracketColor.R, ManualBracketColor.G, ManualBracketColor.B, (byte)(229 + 26 * pulse));
             DrawTarget(em, primary.Target, manualColor, camX, camY, windowWidth, windowHeight);
         }

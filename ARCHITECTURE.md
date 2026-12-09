@@ -224,6 +224,7 @@ Examples:
 - One world RNG owned by EntityManager (default seed 42), exposed as WorldView.Rng; all gameplay randomness (spawning, loot, scatter, upgrade shuffles) goes through it. No Random.Shared anywhere in src/.
 - Elapsed time lives on EntityManager (WorldView.ElapsedTime); difficulty ramps, spawn intervals, and enemy stat tiers (EnemyShipStats.TierFor) derive from it.
 - Same seed → same run; covered by Tests/WorldRngTest.cs (same-seed spawn equality).
+- Renderer animation follows the same rule: anything drawn in the world takes its phase from WorldView.ElapsedTime or the entity's own simulated state (EcmRenderer, ShieldRenderer, TargetingRenderer brackets, salvage spin, the shader's ember pulse), so a seeded run draws the same frame. The wall clock (Raylib.GetTime) belongs to chrome outside the world: menu drift, HUD and game-over fades.
 
 ## Project layout
 

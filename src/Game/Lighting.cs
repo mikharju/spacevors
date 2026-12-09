@@ -278,15 +278,20 @@ public static class Lighting
     static float _camY;
     static int _windowWidth;
     static int _windowHeight;
+    static float _worldTime;
 
     // Resets the light list for a new frame. Must be called once per frame before any lit draw,
     // even on frames with no lights (e.g. ship select), so stale lights do not leak across screens.
-    public static void BeginFrame(float camX, float camY, int windowWidth, int windowHeight)
+    // worldTime is the world clock (WorldView.ElapsedTime), which drives the ember pulse — like the
+    // rest of the in-world animation this keeps a seeded run drawing the same frame. Screens with no
+    // world (ship select, the bench) pass 0.
+    public static void BeginFrame(float camX, float camY, int windowWidth, int windowHeight, float worldTime)
     {
         _camX = camX;
         _camY = camY;
         _windowWidth = windowWidth;
         _windowHeight = windowHeight;
+        _worldTime = worldTime;
         // Only the first _pointLightCount slots are ever uploaded or read, so stale slots past the
         // count are inert and need no clearing.
         _pointLightCount = 0;
@@ -360,8 +365,8 @@ public static class Lighting
             Raylib.SetShaderValueV(shader, _lightsLoc, PointLights, ShaderUniformDataType.Vec4, _pointLightCount);
             Raylib.SetShaderValueV(shader, _lightTintsLoc, PointLightTints, ShaderUniformDataType.Vec3, _pointLightCount);
         }
-        // Frame-global time drives the ember pulse; a global uniform is exactly right here.
-        Raylib.SetShaderValue(shader, _timeLoc, (float)Raylib.GetTime(), ShaderUniformDataType.Float);
+        // World-clock time drives the ember pulse; a global uniform is exactly right here.
+        Raylib.SetShaderValue(shader, _timeLoc, _worldTime, ShaderUniformDataType.Float);
         return true;
     }
 

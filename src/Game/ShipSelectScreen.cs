@@ -146,7 +146,7 @@ public sealed class ShipSelectScreen
         Raylib.BeginDrawing();
         Raylib.ClearBackground(new Color(15, 15, 25, 255));
         MenuBackdrop.DrawStars(_stars, windowWidth, windowHeight);
-        Lighting.BeginFrame(0f, 0f, windowWidth, windowHeight);
+        Lighting.BeginFrame(0f, 0f, windowWidth, windowHeight, worldTime: 0f); // no world on this screen
 
         var ships = _ships;
         DrawHeader(windowWidth);

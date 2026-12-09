@@ -24,8 +24,10 @@ public static class HudRenderer
         int paddingY = (int)(windowHeight * 0.02f);
         int max = Math.Max(1, playerHealth.Max);
 
-        if (_displayHp < 0f || _displayHp > max) _displayHp = playerHealth.Current;
-        _displayHp = Ui.EaseToward(_displayHp, playerHealth.Current, 8f, (float)Raylib.GetFrameTime());
+        // Eased on loss only: gained hp — a health orb, a max-hp upgrade, or a new run's first frame
+        // after a previous run's eased value — snaps to the truth instead of gliding up to it.
+        if (_displayHp < 0f || _displayHp >= playerHealth.Current) _displayHp = playerHealth.Current;
+        else _displayHp = Ui.EaseToward(_displayHp, playerHealth.Current, 8f, (float)Raylib.GetFrameTime());
 
         float displayRatio = Math.Clamp(_displayHp / max, 0f, 1f);
         Color healthColor = Palette.HealthColor(Math.Clamp((float)playerHealth.Current / max, 0f, 1f));

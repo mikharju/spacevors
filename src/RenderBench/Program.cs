@@ -100,7 +100,7 @@ public static class Program
 
         for (int frame = 0; frame < WarmupFrames + MeasureFrames; frame++)
         {
-            Lighting.BeginFrame(0f, 0f, WindowWidth, WindowHeight);
+            Lighting.BeginFrame(0f, 0f, WindowWidth, WindowHeight, worldTime: 0f);
             foreach (var light in lights)
                 Lighting.AddLight(light.Position, light.Radius, light.Intensity, BenchLightTint);
 
@@ -348,7 +348,7 @@ public static class Program
 
     static Image RenderLegacy((LitSprite Sprite, float AngleDeg)[] scene, Shader legacy)
     {
-        Lighting.BeginFrame(0f, 0f, WindowWidth, WindowHeight);
+        Lighting.BeginFrame(0f, 0f, WindowWidth, WindowHeight, worldTime: 0f);
         Raylib.BeginDrawing();
         Raylib.ClearBackground(new Color(15, 15, 25, 255));
 
@@ -373,7 +373,7 @@ public static class Program
 
     static Image RenderCurrent((LitSprite Sprite, float AngleDeg)[] scene)
     {
-        Lighting.BeginFrame(0f, 0f, WindowWidth, WindowHeight);
+        Lighting.BeginFrame(0f, 0f, WindowWidth, WindowHeight, worldTime: 0f);
         Raylib.BeginDrawing();
         Raylib.ClearBackground(new Color(15, 15, 25, 255));
 
