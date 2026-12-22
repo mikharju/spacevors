@@ -6,6 +6,7 @@ set -euo pipefail
 STRATA_BOXES=(
     sr1
     sr2
+    st3
 )
 
 # Distrobox containing the SBX environments.
