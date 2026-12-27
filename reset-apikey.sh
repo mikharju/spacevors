@@ -17,6 +17,7 @@ SBX_ENVS=(
     opencode2-prompts
     opencode2-blender
     opencode2-spacevors
+    opencode2-pubr
 )
 
 # Read API key without echoing it.
