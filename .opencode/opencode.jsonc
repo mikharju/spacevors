@@ -20,6 +20,13 @@
             "context": 262144,
             "output": 16384
           }
+        },
+        "nemochonk-ultra-uncensored": {
+          "name": "Mistral 5 Nano NemoChonk Uncensored",
+          "limit": {
+            "context": 262144,
+            "output": 16384
+          }
         }
       }
     }
