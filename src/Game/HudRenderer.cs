@@ -9,6 +9,7 @@ public static class HudRenderer
 {
     // Eased display hp: lost segments fade out instead of snapping.
     private static float _displayHp = -1f;
+    private static EntityManager? _displayWorld;
     private static float _gameOverStartedAt = -1f;
 
     // Proportional hp bar: a fixed-length track, a colored fill gliding to the current ratio
@@ -24,10 +25,17 @@ public static class HudRenderer
         int paddingY = (int)(windowHeight * 0.02f);
         int max = Math.Max(1, playerHealth.Max);
 
-        // Eased on loss only: gained hp — a health orb, a max-hp upgrade, or a new run's first frame
-        // after a previous run's eased value — snaps to the truth instead of gliding up to it.
-        if (_displayHp < 0f || _displayHp >= playerHealth.Current) _displayHp = playerHealth.Current;
-        else _displayHp = Ui.EaseToward(_displayHp, playerHealth.Current, 8f, (float)Raylib.GetFrameTime());
+        // A new world or gained hp snaps to the truth; only lost hp eases down.
+        bool newWorld = !ReferenceEquals(_displayWorld, em);
+        _displayWorld = em;
+        if (newWorld || _displayHp < 0f || playerHealth.Current > _displayHp)
+        {
+            _displayHp = playerHealth.Current;
+        }
+        else if (playerHealth.Current < _displayHp)
+        {
+            _displayHp = Ui.EaseToward(_displayHp, playerHealth.Current, 8f, (float)Raylib.GetFrameTime());
+        }
 
         float displayRatio = Math.Clamp(_displayHp / max, 0f, 1f);
         Color healthColor = Palette.HealthColor(Math.Clamp((float)playerHealth.Current / max, 0f, 1f));
