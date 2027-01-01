@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -9,10 +8,15 @@ STRATA_BOXES=(
     st3
 )
 
+# Distroboxes running native Pyroclast.
+PYROCLAST_BOXES=(
+    pyro
+)
+
 # Distrobox containing the SBX environments.
 SBX_HOST=sn2
 
-# SBX environments receiving the API key.
+# SBX environments receiving the Strata API key.
 SBX_ENVS=(
     opencode2-prompts
     opencode2-blender
@@ -21,23 +25,24 @@ SBX_ENVS=(
 )
 
 # Read API key without echoing it.
-read -rsp "Enter Strata API key: " STRATA_API_KEY
+read -rsp "Enter API key: " API_KEY
 echo
 
-[[ -n "$STRATA_API_KEY" ]] || {
+[[ -n "$API_KEY" ]] || {
     echo "Error: API key cannot be empty" >&2
     exit 1
 }
 
-# Generate safely shell-quoted export statement.
-printf -v export_line 'export STRATA_API_KEY=%q' "$STRATA_API_KEY"
-unset STRATA_API_KEY
+# Generate safely shell-quoted export statements.
+printf -v STRATA_EXPORT 'export STRATA_API_KEY=%q' "$API_KEY"
+printf -v PYROCLAST_EXPORT 'export PYROCLAST_API_KEY=%q' "$API_KEY"
+unset API_KEY
 
-# Update each Strata distrobox.
+# Update Strata distroboxes.
 for box in "${STRATA_BOXES[@]}"; do
     echo "Updating Strata container $box..."
 
-    printf '%s\n' "$export_line" |
+    printf '%s\n' "$STRATA_EXPORT" |
       distrobox enter --name "$box" --no-tty -- bash -c '
         set -e
         umask 077
@@ -53,11 +58,31 @@ for box in "${STRATA_BOXES[@]}"; do
     echo "Updated $box."
 done
 
+# Update native Pyroclast distroboxes.
+for box in "${PYROCLAST_BOXES[@]}"; do
+    echo "Updating Pyroclast container $box..."
+
+    printf '%s\n' "$PYROCLAST_EXPORT" |
+      distrobox enter --name "$box" --no-tty -- bash -c '
+        set -e
+        umask 077
+
+        cat > "$HOME/.pyroclast-api-key.sh"
+
+        grep -qxF '\''source "$HOME/.pyroclast-api-key.sh"'\'' "$HOME/.bashrc" ||
+          printf "%s\n" '\''source "$HOME/.pyroclast-api-key.sh"'\'' >> "$HOME/.bashrc"
+
+        chmod 600 "$HOME/.pyroclast-api-key.sh"
+      '
+
+    echo "Updated $box."
+done
+
 # Update SBX environments through the designated host.
 for sandbox in "${SBX_ENVS[@]}"; do
     echo "Updating SBX environment $sandbox..."
 
-    printf '%s\n' "$export_line" |
+    printf '%s\n' "$STRATA_EXPORT" |
       distrobox enter --name "$SBX_HOST" --no-tty -- \
         sbx exec -i -u root "$sandbox" bash -c '
           set -e
@@ -78,10 +103,12 @@ for sandbox in "${SBX_ENVS[@]}"; do
     echo "Updated $sandbox."
 done
 
-unset export_line
+unset STRATA_EXPORT PYROCLAST_EXPORT
 
 echo
-echo "Strata API key successfully distributed."
-echo "Distroboxes: ${STRATA_BOXES[*]}"
-echo "SBX environments: ${SBX_ENVS[*]}"
-echo "Restart Strata and OpenCode processes to apply the new key."
+echo "API key distribution successful."
+echo "Strata distroboxes: ${STRATA_BOXES[*]:-(none)}"
+echo "Pyroclast distroboxes: ${PYROCLAST_BOXES[*]:-(none)}"
+echo "SBX environments: ${SBX_ENVS[*]:-(none)}"
+echo
+echo "Restart Strata, Pyroclast and OpenCode processes to apply the new key."
