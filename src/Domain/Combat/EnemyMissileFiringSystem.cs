@@ -28,6 +28,8 @@ public class EnemyMissileFiringSystem : GameSystem
 
         foreach (var (hullEntity, rack, cooldown, pos, rotation) in view.GetEntitiesWithComponents<MissileWeapon, MissileCooldown, Position, Rotation>())
         {
+            if (view.HasComponent<Dead>(hullEntity)) continue;
+
             // A jammed rack holds its loaded round: the cooldown is not ticked, so it launches as soon as
             // the jam lifts rather than starting a fresh reload.
             if (view.TryGetComponent<EcmDisabled>(hullEntity, out _)) continue;

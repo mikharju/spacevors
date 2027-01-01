@@ -64,6 +64,21 @@ public class EnemyMissileFiringTests
     }
 
     [Fact]
+    public void ADeadHullDoesNotLaunch()
+    {
+        var em = new EntityManager();
+        em.AddElapsedTime(ElapsedWithRacksUnlocked);
+        var view = new WorldView(em);
+        AddPlayer(em);
+        var hull = AddHull(em, EnemyShipType.Interceptor, EnemyArmament.Missiles);
+        em.AddComponent(hull, new Dead());
+
+        Tick(em, view);
+
+        Assert.Equal(0, RoundsInAir(em));
+    }
+
+    [Fact]
     public void AGunOnlyHullLaunchesNothing()
     {
         var em = new EntityManager();
