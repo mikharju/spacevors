@@ -2,6 +2,7 @@ using Spacevors.Domain;
 using Spacevors.Domain.Components;
 using Spacevors.Domain.Stats;
 using Spacevors.Domain.Systems;
+using Spacevors.Game;
 using Xunit;
 
 namespace Tests;
@@ -280,5 +281,22 @@ public class TargetingTest
         em.AddComponent(ship, new Dead());
 
         Assert.Null(PrimaryTargetPicker.Pick(em, new Vector2(5f, 0f)));
+    }
+
+    [Fact]
+    public void ManualTargetRadiusIncludesRocksAndHostileRounds()
+    {
+        var em = new EntityManager();
+        var rock = AddRock(em, Vector2.Zero, radius: 40f);
+        Assert.Equal(40f, TargetingRenderer.GetRadius(em, rock));
+
+        var round = em.CreateEntity();
+        em.AddComponent(round, new Ammo(Vector2.Zero, Radius: 4f, Lifetime: 2f, IsEnemy: true));
+        em.AddComponent(round, new Missile(rock, Speed: 100f, MaxSpeed: 100f, Acceleration: 0f, TurnRate: 1f, Steering: 0f));
+        Assert.Equal(4f, TargetingRenderer.GetRadius(em, round));
+
+        var dumbRound = em.CreateEntity();
+        em.AddComponent(dumbRound, new Ammo(Vector2.Zero, Radius: 3f, Lifetime: 2f, IsEnemy: true));
+        Assert.Equal(0f, TargetingRenderer.GetRadius(em, dumbRound));
     }
 }

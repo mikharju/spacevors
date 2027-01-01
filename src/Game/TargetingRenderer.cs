@@ -75,10 +75,13 @@ public static class TargetingRenderer
         Raylib.DrawRectangle(x, y, Math.Max(barHeight, (int)(width * ratio)), barHeight, Palette.HealthColor(ratio));
     }
 
-    private static float GetRadius(EntityManager em, Entity target)
+    // Public for tests: every target kind selectable by PrimaryTargetPicker needs a bracket radius.
+    public static float GetRadius(EntityManager em, Entity target)
     {
         if (em.TryGetComponent<EnemyShip>(target, out var ship)) return ship.Radius;
         if (em.TryGetComponent<EnemyMine>(target, out var mine)) return mine.Radius;
+        if (em.TryGetComponent<Asteroid>(target, out var asteroid)) return asteroid.Radius;
+        if (em.TryGetComponent<Ammo>(target, out var round) && em.HasComponent<Missile>(target)) return round.Radius;
         return 0f;
     }
 
