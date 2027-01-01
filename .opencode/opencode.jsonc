@@ -19,13 +19,60 @@
           "limit": {
             "context": 262144,
             "output": 16384
+          },
+          "capabilities": {
+            "reasoning": {
+              "supported": true
+            }
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content",
+            "requireReasoning": true
           }
         },
         "nemochonk-ultra-uncensored": {
-          "name": "Mistral 5 Nano NemoChonk Uncensored",
+          "name": "Mistral 5 nano NemoChonk Uncensored",
           "limit": {
             "context": 262144,
             "output": 16384
+          },
+          "capabilities": {
+            "reasoning": {
+              "supported": true
+            }
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content",
+            "requireReasoning": true
+          }
+        }
+      }
+    },
+    "pyroclast": {
+      "name": "Pyroclast (local)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://host.docker.internal:8083/v1",
+        "apiKey": "{env:STRATA_API_KEY}",
+        "timeout": 600000,
+        "chunkTimeout": 600000
+      },
+      "models": {
+        "nemochonk-nano-95b": {
+          "modelID": "NemoChonk-Nano-95B-A7B-Preview-Uncensored-MXFP4_MOE",
+          "name": "NemoChonk Nano 95B",
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 1048576,
+            "input": 983040,
+            "output": 65536
           }
         }
       }
@@ -70,7 +117,6 @@
     { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
     { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
 
-    // Read-only shell inspection.
     { "action": "shell", "resource": "pwd", "effect": "allow" },
     { "action": "shell", "resource": "ls", "effect": "allow" },
     { "action": "shell", "resource": "ls *", "effect": "allow" },
@@ -82,8 +128,13 @@
     { "action": "shell", "resource": "wc *", "effect": "allow" },
     { "action": "shell", "resource": "file *", "effect": "allow" },
     { "action": "shell", "resource": "cat *", "effect": "allow" },
+    { "action": "shell", "resource": "cd *", "effect": "allow" },
+    { "action": "shell", "resource": "sed *", "effect": "allow" },
+
+    { "action": "shell", "resource": "python *", "effect": "allow" },
+    { "action": "shell", "resource": "python3 *", "effect": "allow" },
 
     // Require approval for access outside the project.
-    { "action": "external_directory", "resource": "*", "effect": "ask" }
+    { "action": "external_directory", "resource": "*", "effect": "allow" }
   ]
 }
