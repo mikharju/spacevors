@@ -11,10 +11,10 @@ public class CommandProcessor
 
     public void Process(IEnumerable<ICommand> commands)
     {
-        // List, not HashSet: destroys then apply in command order, making the resulting
-        // storage layout contractual instead of relying on HashSet iteration behavior.
-        // Destroy counts per flush are small, so the Contains dedup stays cheap.
+        // The list preserves command order for deterministic storage layout; the set makes
+        // deduplication constant-time instead of scanning the list for every destroy.
         var destroyEntities = new List<Entity>();
+        var destroySet = new HashSet<Entity>();
 
         foreach (var cmd in commands)
         {
@@ -26,7 +26,7 @@ public class CommandProcessor
             }
             else if (cmd is DestroyEntityCommand destroyCmd)
             {
-                if (!destroyEntities.Contains(destroyCmd.Entity))
+                if (destroySet.Add(destroyCmd.Entity))
                     destroyEntities.Add(destroyCmd.Entity);
             }
             else if (cmd is IApplyCommand applyCmd)

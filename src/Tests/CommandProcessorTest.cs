@@ -62,4 +62,24 @@ public class CommandProcessorTest
         Assert.False(em.HasComponent<Position>(b));
         Assert.Equal(0, em.GetEntitiesWithComponents<Position>().Count());
     }
+
+    [Fact]
+    public void DuplicateDestroyCommands_PreserveFirstDestroyOrder()
+    {
+        var em = new EntityManager();
+        var entities = new Entity[5];
+        for (int i = 0; i < entities.Length; i++)
+        {
+            entities[i] = em.CreateEntity();
+            em.AddComponent(entities[i], new Position(new Vector2(i, i)));
+        }
+
+        var commands = new CommandBuffer();
+        foreach (int index in new[] { 1, 0, 2, 1, 0, 2 })
+            commands.Add(new DestroyEntityCommand(entities[index]));
+        commands.Apply(em);
+
+        var remaining = em.GetEntitiesWithComponents<Position>().ToList();
+        Assert.Equal(new[] { entities[3], entities[4] }, remaining.Select(item => item.Entity));
+    }
 }
