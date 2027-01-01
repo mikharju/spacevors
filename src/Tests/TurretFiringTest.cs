@@ -102,6 +102,39 @@ public class TurretFiringTest
         return em.GetComponent<Velocity>(playerEntity).Value.Y;
     }
 
+    [Fact]
+    public void SimultaneousTurretKickbacksAccumulate()
+    {
+        var em = new EntityManager();
+        var player = em.CreateEntity();
+        em.AddComponent(player, new Position(Vector2.Zero));
+        em.AddComponent(player, new Velocity(Vector2.Zero));
+        em.AddComponent(player, new Rotation(0f));
+        em.AddComponent(player, new Player(Thrust: 100f, SideThrust: 80f, BackThrust: 40f, Boost: 2.5f, MaxHealth: 10, Radius: 46f));
+
+        var asteroid = em.CreateEntity();
+        em.AddComponent(asteroid, new Position(new Vector2(0f, -100f)));
+        em.AddComponent(asteroid, new Velocity(Vector2.Zero));
+        em.AddComponent(asteroid, new Asteroid(IsSmall: false, Radius: 30f));
+        em.AddComponent(player, new PrimaryTarget(asteroid));
+
+        var weapon = new WeaponStats(FireRate: 5f, AmmoSpeed: 500f, KickbackForce: 30f, PelletCount: 1, Scatter: 0f, ShotLifetime: 2f);
+        for (int i = 0; i < 2; i++)
+        {
+            var turret = em.CreateEntity();
+            em.AddComponent(turret, new Position(Vector2.Zero));
+            em.AddComponent(turret, new Rotation(0f));
+            em.AddComponent(turret, new Turret(weapon, "TestWeapon", Range: 300f));
+        }
+
+        var commands = new CommandBuffer();
+        new TurretFiringSystem().Update(new WorldView(em), 1f / 60f, commands);
+        commands.Apply(em);
+
+        // Each shot contributes 30 * 2/3 = 20 px/s upward at the lightest hull radius.
+        Assert.Equal(40f, em.GetComponent<Velocity>(player).Value.Y, precision: 3);
+    }
+
     [Theory]
     [InlineData("MachineGun", TurretSlotName.MainGun, 0f, -100f, true)]   // straight ahead: inside the main gun's arc
     [InlineData("MachineGun", TurretSlotName.MainGun, 0f, 100f, false)]   // behind: outside it

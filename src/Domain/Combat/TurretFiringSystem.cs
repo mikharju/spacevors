@@ -10,6 +10,8 @@ public readonly record struct TargetSelection(Entity Target, Vector2 AimDirectio
 
 public class TurretFiringSystem : GameSystem
 {
+    private readonly Dictionary<Entity, Vector2> _kickbackDeltas = new();
+
     // Distance (or squared distance) below which positions are treated as coincident.
     private const float Epsilon = 0.001f;
 
@@ -40,6 +42,8 @@ public class TurretFiringSystem : GameSystem
 
     public override void Update(WorldView view, float deltaTime, CommandBuffer commands)
     {
+        _kickbackDeltas.Clear();
+
         bool playerDead = IsPlayerDead(view);
         ClearStalePrimaryTarget(view, commands);
         float hullRotation = PlayerRotation(view);
@@ -106,6 +110,14 @@ public class TurretFiringSystem : GameSystem
             {
                 commands.AddEntity(new Position(selection.Value.PredictedPosition), new DebugMarker(0.5f));
             }
+        }
+
+        // All turrets in this phase contribute to one velocity write per player. Writing each
+        // turret's absolute velocity independently would make the last shot win.
+        foreach (var (playerEntity, delta) in _kickbackDeltas)
+        {
+            if (!view.TryGetComponent<Velocity>(playerEntity, out var current)) continue;
+            commands.Add(new AddComponentCommand<Velocity>(playerEntity, new Velocity(current.Value + delta)));
         }
     }
 
@@ -615,14 +627,13 @@ public class TurretFiringSystem : GameSystem
         if (turret.Weapon.KickbackForce > 0)
         {
             Vector2 kickbackDir = new Vector2(-ammoDir.X, -ammoDir.Y);
-            var playerTuples = view.GetEntitiesWithComponents<Player>().ToList();
-            foreach (var (playerEntity, player) in playerTuples)
+            foreach (var (playerEntity, player) in view.GetEntitiesWithComponents<Player>())
             {
-                if (view.TryGetComponent<Velocity>(playerEntity, out var currentVel))
-                {
-                    float kickback = turret.Weapon.KickbackForce * KickbackScale(player.Radius);
-                    commands.Add(new AddComponentCommand<Velocity>(playerEntity, new Velocity(currentVel.Value + kickbackDir * kickback)));
-                }
+                if (!view.TryGetComponent<Velocity>(playerEntity, out _)) continue;
+
+                float kickback = turret.Weapon.KickbackForce * KickbackScale(player.Radius);
+                _kickbackDeltas.TryGetValue(playerEntity, out var existing);
+                _kickbackDeltas[playerEntity] = existing + kickbackDir * kickback;
             }
         }
     }
