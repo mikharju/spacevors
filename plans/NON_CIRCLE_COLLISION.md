@@ -708,3 +708,11 @@ never spun). Perf: scenarios came out at or slightly under the pre-change rows (
 impact-storm 2.15, hull-stream 0.85, hull-crowding 0.42 medians vs 1.47-1.50 / 2.21-2.25 / 0.91-0.95 /
 0.43-0.45 before) — within noise, directionally cheaper because the contact-point gate resolves fewer
 pairs into repeated contacts. Verdict: costs nothing measurable, keep.
+
+## Follow-up (2027-01-01): sweep entry and parallel containment
+
+The closest-point parameter is useful for contact normal and depth, but it is not the first contact
+along a sweep. `TrySweep` now returns the entry parameter for hit ordering while retaining the closest
+contact for resolution. Parallel closest-point selection also considers projections of both segments'
+endpoints, so a shorter segment contained by a longer one no longer produces a false miss. Regression
+tests cover contained static/swept capsules and grazing-versus-direct hit ordering.
