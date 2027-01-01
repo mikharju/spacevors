@@ -116,16 +116,12 @@ public class EnemyShipSystem : GameSystem
 
             commands.Add(new AddComponentCommand<Acceleration>(shipEntity, new Acceleration(thrust)));
 
-            if (view.TryGetComponent<Acceleration>(shipEntity, out var accel))
+            // PhysicsSystem has already integrated this tick's acceleration. Only clamp an
+            // over-speed hull here; adding acceleration again would integrate it twice.
+            if (currentVel.Magnitude > speedCap)
             {
-                var newVel = currentVel + accel.Value * deltaTime;
-
-                if (newVel.Magnitude > speedCap)
-                {
-                    newVel = newVel / newVel.Magnitude * speedCap;
-                }
-
-                commands.Add(new AddComponentCommand<Velocity>(shipEntity, new Velocity(newVel)));
+                var cappedVel = currentVel / currentVel.Magnitude * speedCap;
+                commands.Add(new AddComponentCommand<Velocity>(shipEntity, new Velocity(cappedVel)));
             }
         }
     }

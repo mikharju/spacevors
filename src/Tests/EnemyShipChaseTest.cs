@@ -62,4 +62,39 @@ public class EnemyShipChaseTest
         Assert.True(em.TryGetComponent<Acceleration>(shipEntity, out var accel));
         Assert.Equal(Vector2.Zero, accel.Value);
     }
+
+    [Fact]
+    public void Acceleration_IsIntegratedOncePerTick()
+    {
+        var em = new EntityManager();
+        var player = em.CreateEntity();
+        em.AddComponent(player, new Position(Vector2.Zero));
+        em.AddComponent(player, new Velocity(Vector2.Zero));
+        em.AddComponent(player, new Player(Thrust: 100f, SideThrust: 80f, BackThrust: 50f, Boost: 2.5f, MaxHealth: 100));
+        em.AddComponent(player, new Health(100, 100));
+
+        var ship = em.CreateEntity();
+        em.AddComponent(ship, new Position(new Vector2(0f, 1000f)));
+        em.AddComponent(ship, new Velocity(Vector2.Zero));
+        em.AddComponent(ship, new Rotation(0f));
+        em.AddComponent(ship, new AngularVelocity(0f));
+        em.AddComponent(ship, new EnemyShip(Radius: 20f, Speed: 65f, TurnRate: 0f, FiringRange: 700f, TurretFireRate: 0f, TurretAmmoSpeed: 200f, Acceleration: 45f, GraphicsId: 0));
+
+        var view = new WorldView(em);
+        var commands = new CommandBuffer();
+        var runner = new SimulationRunner();
+        const float dt = 1f / 60f;
+
+        runner.RunTick(view, em, commands, dt);
+        em.AddElapsedTime(dt);
+        Assert.Equal(0f, em.GetComponent<Velocity>(ship).Value.Y, precision: 4);
+
+        runner.RunTick(view, em, commands, dt);
+        em.AddElapsedTime(dt);
+        Assert.Equal(-0.75f, em.GetComponent<Velocity>(ship).Value.Y, precision: 4);
+
+        runner.RunTick(view, em, commands, dt);
+        em.AddElapsedTime(dt);
+        Assert.Equal(-1.5f, em.GetComponent<Velocity>(ship).Value.Y, precision: 4);
+    }
 }

@@ -44,10 +44,12 @@ public class EnemySpeedScalingTest
         float dt = 1f / 60f;
         var system = new EnemyShipSystem();
 
-        // Two frames: the first sets the chase acceleration, the second clamps velocity against the effective cap.
+        // Run the same phase order as the simulation: physics integrates the acceleration
+        // queued by the previous intent pass before the next chase decision.
         for (int i = 0; i < 2; i++)
         {
             var commands = new CommandBuffer();
+            new PhysicsSystem().Update(view, dt, commands);
             system.Update(view, dt, commands);
             commands.Apply(em);
         }
