@@ -162,9 +162,9 @@ public static class CapsuleGeometry
         return true;
     }
 
-    // A round body swept along [from,to], against a capsule. `t` is where along the path the touch
-    // happened, which is how hits are ordered by travel. `Normal` points from the target toward the
-    // mover's path, matching NarrowPhase.TrySweep.
+    // A round body swept along [from,to], against a capsule. `t` is the first entry along the path,
+    // which is how hits are ordered by travel. `Normal` points from the target toward the mover's
+    // path, matching NarrowPhase.TrySweep; the contact point still comes from the closest approach.
     public static bool TrySweep(
         Vector2 from, Vector2 to, float movingRadius, Capsule capsule, out Contact contact, out float t)
     {
@@ -180,6 +180,12 @@ public static class CapsuleGeometry
         float distance = MathF.Sqrt(distanceSq);
         var normal = distance < NarrowPhase.CoincidentDistance ? Vector2.Zero : apart / distance;
         contact = new Contact(normal, radiusSum - distance, onPath);
+
+        // The closest point is useful for the contact normal and depth, but hit ordering needs the
+        // first entry into the inflated capsule, not the point of closest approach.
+        float closestT = t;
+        t = EntryParameter(from, to,
+            new Capsule(capsule.From, capsule.To, capsule.HalfThickness + movingRadius), closestT);
         return true;
     }
 
@@ -207,10 +213,14 @@ public static class CapsuleGeometry
         entry = float.MaxValue;
         bool found = false;
 
-        foreach (Vector2 cap in new[] { capsule.From, capsule.To })
+        if (TryEnterDisc(from, dir, capsule.From, capsule.HalfThickness, out float fromEntry))
         {
-            if (!TryEnterDisc(from, dir, cap, capsule.HalfThickness, out float discEntry)) continue;
-            entry = MathF.Min(entry, discEntry);
+            entry = fromEntry;
+            found = true;
+        }
+        if (TryEnterDisc(from, dir, capsule.To, capsule.HalfThickness, out float toEntry))
+        {
+            entry = MathF.Min(entry, toEntry);
             found = true;
         }
 
@@ -221,6 +231,20 @@ public static class CapsuleGeometry
         }
 
         return found;
+    }
+
+    // Convert the ray entry into a parameter on the finite sweep segment. The capsule must already
+    // include the moving body's radius. Closest-point detection has already established a hit, so the
+    // fallback is only for numerical edge cases.
+    internal static float EntryParameter(Vector2 from, Vector2 to, Capsule inflated, float fallback)
+    {
+        var delta = to - from;
+        float lengthSq = delta.LengthSquared;
+        if (lengthSq <= float.Epsilon) return 0f;
+
+        float length = MathF.Sqrt(lengthSq);
+        if (!TryEntryAlongRay(from, delta / length, inflated, out float entry)) return fallback;
+        return Math.Clamp(entry / length, 0f, 1f);
     }
 
     // Ray vs the disc at `center`: the quadratic along the unit direction.

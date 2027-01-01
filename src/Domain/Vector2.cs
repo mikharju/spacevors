@@ -29,7 +29,7 @@ public readonly record struct Vector2(float X, float Y)
     public static float Dot(Vector2 a, Vector2 b) => a.X * b.X + a.Y * b.Y;
 
     // Closest point on segment [from, to] to `point`, plus its projection parameter
-    // t in [0,1] (0 = at `from`). Used for swept-segment hits: t orders hits along travel.
+    // t in [0,1] (0 = at `from`). Swept-hit entry time is computed separately from this value.
     public static Vector2 ClosestPointOnSegment(Vector2 from, Vector2 to, Vector2 point, out float t)
     {
         var delta = to - from;

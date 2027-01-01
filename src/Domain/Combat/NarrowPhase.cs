@@ -48,8 +48,8 @@ public static class NarrowPhase
     }
 
     // A round body swept between two ticks: the segment [from, to] inflated by `movingRadius`,
-    // against a static circle. `t` is where along the path the touch happened, which is how hits
-    // are ordered by travel.
+    // against a static circle. `t` is the first entry along the path, which is how hits are ordered
+    // by travel; the contact itself still comes from the closest point.
     //
     // Unlike TryCollide this still reports a hit when the path runs through the target's centre:
     // the round is spent either way, there is just no direction to push in.
@@ -68,6 +68,10 @@ public static class NarrowPhase
         float distance = MathF.Sqrt(distanceSq);
         var normal = distance < CoincidentDistance ? Vector2.Zero : diff / distance;
         contact = new Contact(normal, radiusSum - distance, touch);
+
+        float closestT = t;
+        t = CapsuleGeometry.EntryParameter(from, to,
+            new Capsule(targetPosition, targetPosition, radiusSum), closestT);
         return true;
     }
 

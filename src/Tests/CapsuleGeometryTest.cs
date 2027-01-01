@@ -114,7 +114,7 @@ public class CapsuleGeometryTest
         var limb = new Capsule(new Vector2(0f, 0.8f), new Vector2(0f, 3f), 0.65f);
 
         Assert.True(CapsuleGeometry.TrySweep(new Vector2(-5f, 0f), new Vector2(5f, 0f), 0.25f, limb, out Contact contact, out float t));
-        Assert.Equal(0.5f, t, 4);
+        Assert.Equal(0.4588f, t, 4);
         AssertContact(contact, new Vector2(0f, -1f), 0.1f, new Vector2(0f, 0f));
     }
 
@@ -124,6 +124,19 @@ public class CapsuleGeometryTest
         var limb = new Capsule(new Vector2(0f, 2f), new Vector2(0f, 3f), 0.65f);
 
         Assert.False(CapsuleGeometry.TrySweep(new Vector2(-5f, 0f), new Vector2(5f, 0f), 0.25f, limb, out _, out _));
+    }
+
+    [Fact]
+    public void Sweep_OrdersTargetsByEntryNotClosestApproach()
+    {
+        var from = Vector2.Zero;
+        var to = new Vector2(10f, 0f);
+        var grazing = new Vector2(5.9f, 0.99f);
+        var direct = new Vector2(6f, 0f);
+
+        Assert.True(NarrowPhase.TrySweep(from, to, 0.25f, grazing, 0.75f, out _, out float grazingT));
+        Assert.True(NarrowPhase.TrySweep(from, to, 0.25f, direct, 0.75f, out _, out float directT));
+        Assert.True(directT < grazingT, $"direct entry {directT} should precede grazing entry {grazingT}");
     }
 
     // A round body that has not moved this tick is a disc, and must still collide.
