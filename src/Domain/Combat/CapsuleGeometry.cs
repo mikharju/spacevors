@@ -100,12 +100,40 @@ public static class CapsuleGeometry
         float tAtStart = Math.Clamp(ontoSecond / secondSq, 0f, 1f);
         float tAtEnd = Math.Clamp((ontoSecond + across) / secondSq, 0f, 1f);
 
+        var best = new CrossSection(0f, tAtStart);
         var startPair = apart - second * tAtStart;
-        var endPair = apart + first - second * tAtEnd;
+        float bestDistanceSq = Vector2.Dot(startPair, startPair);
 
-        return Vector2.Dot(startPair, startPair) <= Vector2.Dot(endPair, endPair)
-            ? new CrossSection(0f, tAtStart)
-            : new CrossSection(1f, tAtEnd);
+        var endPair = apart + first - second * tAtEnd;
+        float endDistanceSq = Vector2.Dot(endPair, endPair);
+        if (endDistanceSq < bestDistanceSq)
+        {
+            best = new CrossSection(1f, tAtEnd);
+            bestDistanceSq = endDistanceSq;
+        }
+
+        // A parallel segment can be contained by the other one. In that case the closest
+        // pair is interior to the longer segment, so also project the second segment's ends
+        // onto the first. Strict comparison keeps the existing deterministic tie-breaking.
+        float ontoFirst = Vector2.Dot(first, apart);
+        float firstSq = Vector2.Dot(first, first);
+        ConsiderCrossSection(apart, first, second,
+            Math.Clamp(-ontoFirst / firstSq, 0f, 1f), 0f, ref best, ref bestDistanceSq);
+        ConsiderCrossSection(apart, first, second,
+            Math.Clamp((across - ontoFirst) / firstSq, 0f, 1f), 1f, ref best, ref bestDistanceSq);
+        return best;
+    }
+
+    static void ConsiderCrossSection(
+        Vector2 apart, Vector2 first, Vector2 second, float s, float t,
+        ref CrossSection best, ref float bestDistanceSq)
+    {
+        var delta = apart + first * s - second * t;
+        float distanceSq = Vector2.Dot(delta, delta);
+        if (distanceSq >= bestDistanceSq) return;
+
+        best = new CrossSection(s, t);
+        bestDistanceSq = distanceSq;
     }
 
     // Two capsules sharing a frame. They overlap when their axes come within the sum of their

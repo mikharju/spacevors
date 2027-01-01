@@ -137,6 +137,28 @@ public class CapsuleGeometryTest
         Assert.Equal(0.1f, contact.Depth, 4);
     }
 
+    [Fact]
+    public void ParallelContainedCapsule_UsesTheOverlappingInterior()
+    {
+        var longer = new Capsule(Vector2.Zero, new Vector2(10f, 0f), 0.5f);
+        var contained = new Capsule(new Vector2(4f, 0.9f), new Vector2(6f, 0.9f), 0.5f);
+
+        Assert.True(CapsuleGeometry.TryCollide(longer, contained, out Contact contact));
+        Assert.Equal(0.1f, contact.Depth, 4);
+        Assert.Equal(0f, contact.Normal.X, 4);
+        Assert.Equal(1f, contact.Normal.Y, 4);
+        Assert.True(CapsuleGeometry.TryCollide(contained, longer, out _));
+    }
+
+    [Fact]
+    public void Sweep_ParallelContainedCapsule_StillHits()
+    {
+        var contained = new Capsule(new Vector2(4f, 0.9f), new Vector2(6f, 0.9f), 0.5f);
+
+        Assert.True(CapsuleGeometry.TrySweep(
+            new Vector2(-5f, 0f), new Vector2(15f, 0f), 0.5f, contained, out _, out _));
+    }
+
     // Where a beam stops on a target is the entry of its ray: these pin that math.
     [Fact]
     public void EntryAlongRay_DeadOnDisc_IsTheNearSide()
