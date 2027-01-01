@@ -243,7 +243,9 @@ public sealed class GameSession
 
         if (!_gameOver && !playerDead) ReadPlayerInput();
 
-        StepSimulation();
+        // The death animation runs until the overlay appears; after that the world is frozen
+        // behind the game-over screen instead of continuing to simulate indefinitely.
+        if (!_gameOver) StepSimulation();
 
         UpdateThreatReadout();
 
